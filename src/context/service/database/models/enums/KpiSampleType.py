@@ -32,6 +32,22 @@ class ORM_KpiSampleTypeEnum(enum.Enum):
     LINK_TOTAL_CAPACITY_GBPS = KpiSampleType.KPISAMPLETYPE_LINK_TOTAL_CAPACITY_GBPS # 301
     LINK_USED_CAPACITY_GBPS  = KpiSampleType.KPISAMPLETYPE_LINK_USED_CAPACITY_GBPS  # 302
 
+    # Radio KPIs, streamed by the Ceragon driver
+    RADIO_RX_LEVEL_DBM             = KpiSampleType.KPISAMPLETYPE_RADIO_RX_LEVEL_DBM             # 801
+    RADIO_TX_LEVEL_DBM             = KpiSampleType.KPISAMPLETYPE_RADIO_TX_LEVEL_DBM             # 802
+    RADIO_SNIR_DB                  = KpiSampleType.KPISAMPLETYPE_RADIO_SNIR_DB                  # 803
+    RADIO_MSE_DB                   = KpiSampleType.KPISAMPLETYPE_RADIO_MSE_DB                   # 804
+    RADIO_XPI_DB                   = KpiSampleType.KPISAMPLETYPE_RADIO_XPI_DB                   # 805
+    RADIO_TX_MODULATION_ORDER      = KpiSampleType.KPISAMPLETYPE_RADIO_TX_MODULATION_ORDER      # 806
+    RADIO_TX_MCS_INDEX             = KpiSampleType.KPISAMPLETYPE_RADIO_TX_MCS_INDEX             # 807
+    RADIO_RX_MCS_INDEX             = KpiSampleType.KPISAMPLETYPE_RADIO_RX_MCS_INDEX             # 808
+    RADIO_TX_PER_PERCENT           = KpiSampleType.KPISAMPLETYPE_RADIO_TX_PER_PERCENT           # 809
+    RADIO_RX_PER_PERCENT           = KpiSampleType.KPISAMPLETYPE_RADIO_RX_PER_PERCENT           # 810
+    RADIO_ERRORED_SECONDS          = KpiSampleType.KPISAMPLETYPE_RADIO_ERRORED_SECONDS          # 811
+    RADIO_SEVERELY_ERRORED_SECONDS = KpiSampleType.KPISAMPLETYPE_RADIO_SEVERELY_ERRORED_SECONDS # 812
+    RADIO_UNAVAILABLE_SECONDS      = KpiSampleType.KPISAMPLETYPE_RADIO_UNAVAILABLE_SECONDS      # 813
+    RADIO_BACKGROUND_BLOCK_ERRORS  = KpiSampleType.KPISAMPLETYPE_RADIO_BACKGROUND_BLOCK_ERRORS  # 814
+
 
 grpc_to_enum__kpi_sample_type = functools.partial(
     grpc_to_enum, KpiSampleType, ORM_KpiSampleTypeEnum)

@@ -44,6 +44,7 @@ class ORM_DeviceDriverEnum(enum.Enum):
     GNMI_NOKIA_SRLINUX    = DeviceDriverEnum.DEVICEDRIVER_GNMI_NOKIA_SRLINUX
     OPENROADM             = DeviceDriverEnum.DEVICEDRIVER_OPENROADM
     RESTCONF_OPENCONFIG   = DeviceDriverEnum.DEVICEDRIVER_RESTCONF_OPENCONFIG
+    CERAGON               = DeviceDriverEnum.DEVICEDRIVER_CERAGON
 
 grpc_to_enum__device_driver = functools.partial(
     grpc_to_enum, DeviceDriverEnum, ORM_DeviceDriverEnum)
