@@ -122,7 +122,7 @@ def test_driver_get_config(mock_ceragon_driver):
     assert "/device/capabilities" in res_dict
     caps = json.loads(res_dict["/device/capabilities"])
     assert caps["beamforming"] is True
-    assert caps["yang_schemas_bundled"] == 84
+    assert caps["yang_schemas_bundled"] == len(list_available_schemas())
 
 
 def test_driver_set_config_radio_tuning(mock_ceragon_driver):
@@ -202,31 +202,30 @@ def test_driver_disconnect(mock_ceragon_driver):
     assert ok is True
 
 
-def test_yang_schemas_completeness():
-    from device.service.drivers.ceragon.schemas import validate_schema_closure
+def test_yang_schemas_completeness(monkeypatch):
+    from device.service.drivers.ceragon.schemas import YANG_PATH_ENV, validate_schema_closure
     from device.service.drivers.ceragon.portfolio import list_models, resolve_model
 
+    # Only the standard modules are bundled; the Ceragon and Siklu modules come from CERAGON_YANG_PATH.
+    monkeypatch.delenv(YANG_PATH_ENV, raising=False)
     schemas = list_available_schemas()
-    assert len(schemas) == 84
-    assert "radio-bridge-tg-radio-common" in schemas
-    assert "ietf-interfaces" in schemas
-    assert "ietf-datastores" in schemas
-    assert "radio-bridge-tg-acm" in schemas
-    assert "ceragon-radio-link" in schemas
-    assert "ceragon-qos" in schemas
-    assert "ceragon-multiband" in schemas
-    assert "ceragon-oran-xhaul" in schemas
+    assert len(schemas) == 47
+    for name in ("ietf-interfaces", "ietf-datastores", "ietf-microwave-radio-link", "ietf-microwave-types",
+                 "ieee802-dot1q-sched", "ieee802-dot1ae-macsec"):
+        assert name in schemas
+    assert not [name for name in schemas
+                if name.startswith(("ceragon-", "radio-bridge-", "ieee802-dot1q-cfm")) and name != "ieee802-dot1q-cfm-types"]
 
     all_content = get_all_schemas()
-    assert len(all_content) == 84
-    for name, content in all_content.items():
-        assert len(content) > 0
-        assert f"module {name}" in content or "submodule" in content or "module" in content
+    assert len(all_content) == 47
+    for _, content in all_content.items():
+        assert "module" in content
 
     ok, closure = validate_schema_closure()
     assert ok is True
     assert closure["closure_complete"] is True
     assert closure["missing_dependencies"] == {}
+    assert closure["external_schemas"] == 0
 
     all_models = list_models(include_fallbacks=True)
     assert len(all_models) == 36
@@ -235,3 +234,30 @@ def test_yang_schemas_completeness():
         assert resolved is not None
         assert resolved.family == spec.family
 
+
+def test_yang_schemas_from_yang_path(tmp_path, monkeypatch):
+    from device.service.drivers.ceragon.schemas import YANG_PATH_ENV, get_schema_content, validate_schema_closure
+
+    (tmp_path / "radio-bridge-tg-stand-in.yang").write_text(
+        'module radio-bridge-tg-stand-in {\n  yang-version 1.1;\n  namespace "urn:example:stand-in";\n'
+        '  prefix si;\n  import ietf-yang-types { prefix yang; }\n}\n', encoding="utf-8")
+    monkeypatch.setenv(YANG_PATH_ENV, str(tmp_path))
+    assert "radio-bridge-tg-stand-in" in list_available_schemas()
+    assert "urn:example:stand-in" in get_schema_content("radio-bridge-tg-stand-in")
+    ok, closure = validate_schema_closure()
+    assert ok is True
+    assert closure["external_schemas"] == 1
+
+
+def test_vendor_yang_schemas():
+    from device.service.drivers.ceragon.schemas import get_schema_path, validate_schema_closure
+
+    vendor = ("radio-bridge-tg-radio-common", "radio-bridge-tg-acm", "ceragon-radio-link", "ceragon-qos",
+              "ceragon-multiband", "ceragon-oran-xhaul")
+    if not all(get_schema_path(name) for name in vendor):
+        pytest.skip("Ceragon/Siklu YANG modules are kept outside the repository; "
+                    "set CERAGON_YANG_PATH to their directory to run this test")
+    assert len(list_available_schemas()) >= 84
+    ok, closure = validate_schema_closure()
+    assert ok is True
+    assert closure["missing_dependencies"] == {}

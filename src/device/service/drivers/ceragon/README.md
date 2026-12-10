@@ -16,15 +16,17 @@ src/device/service/drivers/ceragon/
 ├── templates.py              # Candidate datastore JSON/XML payload templates
 ├── Tools.py                  # Endpoint generation and TFS resource rule parser
 ├── README.md                 # This documentation file
-└── schemas/                  # 84 RFC-compliant YANG 1.1 data models (100% dependency closure)
+└── schemas/                  # YANG 1.1 modules: CERAGON_YANG_PATH, then the bundled standard ones
     ├── __init__.py           # Schema accessor, family filter & closure validation utilities
-    └── yang/                 # Bundled YANG definitions across MultiHaul TG, EtherHaul, CeraOS & IETF/IEEE
-        ├── radio-bridge-tg-*.yang
-        ├── radio-bridge-eh-radio.yang
-        ├── ceragon-*.yang
-        ├── ieee802-dot1*.yang
+    └── yang/                 # Bundled standard modules only: IETF, IEEE, IANA, SNMP MIBs, Clixon
+        ├── ieee802-*.yang
         └── ietf-*.yang
 ```
+
+The Ceragon (`ceragon-*`) and Siklu (`radio-bridge-*`, the Siklu-extended `ieee802-dot1q-cfm` and
+`ieee802-dot1q-cfm-deviations`) modules are not in the repository. Point `CERAGON_YANG_PATH` at the
+directories that hold them (separated by `os.pathsep`); they are searched before the bundled modules.
+The driver works without them: only `/yang/<module>`, `/device/yang_schemas` and the closure check use them.
 
 ---
 
