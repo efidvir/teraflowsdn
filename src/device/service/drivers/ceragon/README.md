@@ -19,8 +19,13 @@ src/device/service/drivers/ceragon/
 ├── routing.py           # Config rule -> control domain routing, deletion rules
 ├── Tools.py             # TFS endpoints, initial config, RFC 8561 view, KPI values
 ├── UPSTREAM_CHECKLIST.md
-└── schemas/             # 84 bundled YANG 1.1 modules with dependency closure
+└── schemas/             # Bundled standard YANG 1.1 modules; Ceragon/Siklu modules from CERAGON_YANG_PATH
 ```
+
+The Ceragon (`ceragon-*`) and Siklu (`radio-bridge-*`, the Siklu-extended `ieee802-dot1q-cfm` and
+`ieee802-dot1q-cfm-deviations`) modules are not in the repository. Point `CERAGON_YANG_PATH` at the
+directories that hold them (separated by `os.pathsep`); they are searched before the bundled modules.
+The driver works without them: only `/yang/<module>` reads and the schema closure check use them.
 
 `client.py`, `models.py` and the routing in `routing.py` are shared with the CER-Intent Ceragon adapter, whose payloads were checked against hardware, so both paths configure a radio the same way.
 
