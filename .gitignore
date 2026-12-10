@@ -196,3 +196,10 @@ libyang/
 
 # Other logs
 **/logs/*.log.*
+
+# Ceragon and Siklu YANG modules stay outside the repository (CERAGON_YANG_PATH)
+src/device/service/drivers/ceragon/schemas/yang/ceragon-*.yang
+src/device/service/drivers/ceragon/schemas/yang/radio-bridge-*.yang
+src/device/service/drivers/ceragon/schemas/yang/ieee802-dot1q-cfm.yang
+src/device/service/drivers/ceragon/schemas/yang/ieee802-dot1q-cfm@*.yang
+src/device/service/drivers/ceragon/schemas/yang/ieee802-dot1q-cfm-deviations*.yang
