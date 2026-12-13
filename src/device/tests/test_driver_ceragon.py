@@ -290,6 +290,24 @@ def test_rfc8561_view_carrier_without_an_active_link_is_down(tg):
     assert dict(driver.GetInitialConfig())["/microwave-radio-link"] == view  # what GetInitialConfig reads
 
 
+def test_etherhaul_carrier_takes_the_radios_own_oper_status(tg):
+    driver, device = tg
+    del device.datastore["radio-bridge-tg-radio-common:radio-common"]
+    radio = {"oper-status": "up", "tx-frequency-mhz": 73500, "state": {"rssi-dbm": -41}}
+    device.datastore["radio-bridge-eh-radio:eh-radio"] = radio
+
+    def carrier():
+        view = dict(driver.GetConfig(["/microwave-radio-link"]))["/microwave-radio-link"]
+        (found,) = view["ietf-interfaces:interfaces"]["interface"]
+        return found
+
+    assert carrier()["oper-status"] == "up"  # the driver reads no links of EtherHaul
+    radio["oper-status"] = "down"
+    assert carrier()["oper-status"] == "down"
+    del radio["oper-status"]
+    assert carrier()["oper-status"] == "unknown"
+
+
 def test_ceraos_discovery_and_rfc8561(ceraos):
     driver, _ = ceraos
     resources = dict(driver.GetConfig([RESOURCE_ENDPOINTS, "/microwave-radio-link"]))

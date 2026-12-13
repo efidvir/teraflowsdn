@@ -66,6 +66,9 @@ class RadioSector:
     snr_db: Optional[float] = None      # as the device reports it (SNR or CINR)
     mse_db: Optional[float] = None
     xpi_db: Optional[float] = None
+    # ietf-interfaces oper-status where the device reports the carrier's own state (EtherHaul's
+    # eh-radio/oper-status); None where the driver takes it from the device's active links
+    oper_status: Optional[str] = None
 
     @property
     def frequency_ghz(self) -> float:

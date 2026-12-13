@@ -305,7 +305,9 @@ def compose_rfc8561_view(state: CeragonDeviceState) -> Dict[str, Any]:
     Follows the ``ietf-microwave-radio-link`` module bundled with this driver. Values
     the device does not report are left out rather than invented. Each carrier's
     ``oper-status`` (ietf-interfaces) is up while the driver holds an active link on
-    its sector, as the device reports its links, and down otherwise.
+    its sector, as the device reports its links, and down otherwise; on EtherHaul,
+    whose links the driver does not read, it is the radio's own oper-status, and
+    unknown where the radio reports none.
     """
     spec = state.product_spec
     band = spec.primary_band if spec else None
@@ -315,7 +317,7 @@ def compose_rfc8561_view(state: CeragonDeviceState) -> Dict[str, Any]:
         entry: Dict[str, Any] = {
             "name": radio_endpoint_name(sector.index),
             "type": "iana-if-type:microwaveCarrierTermination",
-            "oper-status": "up" if sector.index in linked else "down",
+            "oper-status": sector.oper_status or ("up" if sector.index in linked else "down"),
             "ietf-microwave-radio-link:tx-enabled": str(sector.admin_status).lower() != "down",
             "ietf-microwave-radio-link:polarization": (
                 sector.polarity if sector.polarity in ("horizontal", "vertical") else "not-specified"

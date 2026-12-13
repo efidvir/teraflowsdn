@@ -455,6 +455,7 @@ class CeragonRestClient:
         # Support EtherHaul (radio-bridge-eh-radio:eh-radio) if sectors list was empty
         if not sectors and eh_radio:
             eh_state = eh_radio.get("state", {})
+            eh_oper = str(eh_radio.get("oper-status", "")).lower()
             sectors.append(RadioSector(
                 index=1,
                 admin_status=eh_radio.get("admin-status", "up"),
@@ -467,6 +468,8 @@ class CeragonRestClient:
                 rsl_dbm=eh_state.get("rssi-dbm"),
                 snr_db=eh_state.get("cinr-db"),
                 current_modulation=eh_state.get("actual-tx-modulation"),
+                # the radio's own state: the driver reads no links of EtherHaul
+                oper_status=eh_oper if eh_oper in ("up", "down") else "unknown",
             ))
 
         return CeragonDeviceState(
