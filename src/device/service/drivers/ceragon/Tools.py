@@ -303,15 +303,19 @@ def compose_rfc8561_view(state: CeragonDeviceState) -> Dict[str, Any]:
     Radio carriers as RFC 8561 carrier terminations (RFC 7951 JSON).
 
     Follows the ``ietf-microwave-radio-link`` module bundled with this driver. Values
-    the device does not report are left out rather than invented.
+    the device does not report are left out rather than invented. Each carrier's
+    ``oper-status`` (ietf-interfaces) is up while the driver holds an active link on
+    its sector, as the device reports its links, and down otherwise.
     """
     spec = state.product_spec
     band = spec.primary_band if spec else None
+    linked = {lnk.local_sector_index for lnk in state.active_links}
     interfaces: List[Dict[str, Any]] = []
     for sector in state.sectors:
         entry: Dict[str, Any] = {
             "name": radio_endpoint_name(sector.index),
             "type": "iana-if-type:microwaveCarrierTermination",
+            "oper-status": "up" if sector.index in linked else "down",
             "ietf-microwave-radio-link:tx-enabled": str(sector.admin_status).lower() != "down",
             "ietf-microwave-radio-link:polarization": (
                 sector.polarity if sector.polarity in ("horizontal", "vertical") else "not-specified"

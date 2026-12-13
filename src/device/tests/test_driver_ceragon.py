@@ -278,6 +278,16 @@ def test_rfc8561_view(tg):
     assert perf["actual-received-level"] == -45.5
     assert perf["actual-snir"] == 21.0
     assert perf["selected-cm"] == "ietf-microwave-types:qpsk"  # 802.11ad MCS 9
+    assert carrier["oper-status"] == "up"  # the sector's active link
+
+
+def test_rfc8561_view_carrier_without_an_active_link_is_down(tg):
+    driver, device = tg
+    device.datastore["radio-bridge-tg-radio-common:radio-common"]["links"]["active"] = []
+    view = dict(driver.GetConfig(["/microwave-radio-link"]))["/microwave-radio-link"]
+    (carrier,) = view["ietf-interfaces:interfaces"]["interface"]
+    assert carrier["oper-status"] == "down"
+    assert dict(driver.GetInitialConfig())["/microwave-radio-link"] == view  # what GetInitialConfig reads
 
 
 def test_ceraos_discovery_and_rfc8561(ceraos):
@@ -289,6 +299,16 @@ def test_ceraos_discovery_and_rfc8561(ceraos):
     assert carrier["ietf-microwave-radio-link:tx-frequency"] == 18_000_000
     assert carrier["ietf-microwave-radio-link:channel-separation"] == 56_000
     assert carrier["ietf-microwave-radio-link:radio-performance"]["selected-cm"] == "ietf-microwave-types:qam-1024"
+    assert carrier["oper-status"] == "up"  # the carrier reports its level and capacity
+
+
+def test_ceraos_carrier_without_level_or_capacity_is_down(ceraos):
+    driver, device = ceraos
+    carrier_cfg = device.datastore["ceragon-radio-link:radio-link-cfg"]["carrier"][0]
+    del carrier_cfg["rsl-dbm"], carrier_cfg["current-capacity-mbps"]
+    view = dict(driver.GetConfig(["/microwave-radio-link"]))["/microwave-radio-link"]
+    (carrier,) = view["ietf-interfaces:interfaces"]["interface"]
+    assert carrier["oper-status"] == "down"
 
 
 # ── Configuration ──────────────────────────────────────────────────────────────
